@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<title>Milo’s Bosavonturen</title>
+<meta name="claude:search" content="Een speelbaar verhalenspel voor kinderen van 4 tot 6 jaar in het Vlaams. Je speelt met Milo het stokstaartje en Boris de beer en maakt keuzes die het verhaal veranderen. Getekend in zachte boskleuren, met gesproken verteller. Lijkt op een interactief prentenboek.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#bfe6f5">
+<style>
+:root{--bg:#fff1d6;--ink:#3b2a1a;--card:#fffaf0;--acc:#f08a3c;--line:#e4c89a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2b2a3a;--ink:#fdf1dc;--card:#3a3850;--line:#5a5678}}
+:root[data-theme="dark"]{--bg:#2b2a3a;--ink:#fdf1dc;--card:#3a3850;--line:#5a5678}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.hid{display:none}
+#home{align-items:center;justify-content:center;gap:10px;text-align:center;padding:12px}
+#home h1{font-size:clamp(30px,6vw,56px);margin:0;line-height:1}
+#hb{width:min(60vw,360px)}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(94vw,820px)}
+.card{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:12px 6px;min-height:118px;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.card .ic{font-size:clamp(38px,7vw,60px);line-height:1}
+.card .tt{font-size:clamp(14px,2.2vw,19px);font-weight:700}
+.card.on{border-color:var(--acc);box-shadow:0 5px 0 var(--acc)}
+.card.off{opacity:.45;filter:grayscale(.6);cursor:default}
+.card:active.on{transform:translateY(3px);box-shadow:0 2px 0 var(--acc)}
+.paws{font-size:15px;min-height:18px}
+#bar{display:flex;gap:10px;padding:8px 12px;justify-content:space-between}
+#bar div{display:flex;gap:10px}
+.rb{width:64px;height:64px;border-radius:50%;border:3px solid var(--line);background:var(--card);font-size:30px;cursor:pointer;color:inherit}
+.rb:active{transform:scale(.94)}
+#stage{position:relative;flex:1;min-height:0;background:#bfe6f5;overflow:hidden}
+#sv{position:absolute;inset:0;width:100%;height:100%}
+#cap{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:88%;background:rgba(255,250,240,.9);color:#3b2a1a;border-radius:20px;padding:8px 18px;font-size:clamp(17px,2.6vw,26px);font-weight:700;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#cap.s{opacity:1}
+#opts{display:flex;gap:14px;justify-content:center;align-items:stretch;padding:12px;min-height:calc(22vh);}
+.opt{flex:1;max-width:280px;min-height:110px;background:var(--card);border:4px solid var(--acc);border-radius:28px;box-shadow:0 6px 0 var(--acc);font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;animation:pop .4s ease both}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 var(--acc)}
+.opt .ic{font-size:clamp(40px,8vw,64px);line-height:1}
+.opt .tt{font-size:clamp(16px,2.6vw,22px);font-weight:700;padding:0 6px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.ch{transition:transform 1.3s ease-in-out}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-origin:0 0}
+.talk .bob{animation:talk .5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes talk{50%{transform:translateY(-7px) scale(1.02)}}
+.wob{animation:wob .5s ease-in-out infinite;transform-origin:380px 360px}
+@keyframes wob{25%{transform:rotate(1.6deg)}75%{transform:rotate(-1.6deg)}}
+.cl{animation:drift 70s linear infinite alternate}
+@keyframes drift{to{transform:translateX(90px)}}
+@media (prefers-reduced-motion:reduce){.bob,.talk .bob,.wob,.cl{animation:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+<div id="home" class="scr">
+  <svg id="hb" viewBox="0 0 400 190"></svg>
+  <h1>Milo’s Bosavonturen</h1>
+  <div id="cards"></div>
+  <div class="paws" style="opacity:.7">Tik op een plek om te spelen</div>
+</div>
+<div id="game" class="scr hid">
+  <div id="bar">
+    <div><button class="rb" id="bh" aria-label="Naar huis">🏠</button></div>
+    <div>
+      <button class="rb" id="br" aria-label="Verhaal opnieuw vertellen">🗣️</button>
+      <button class="rb" id="bs" aria-label="Geluid aan of uit">🔊</button>
+      <button class="rb" id="bm" aria-label="Muziek aan of uit">🎵</button>
+    </div>
+  </div>
+  <div id="stage">
+    <svg id="sv" viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6f5"/><stop offset="1" stop-color="#fdf3d2"/></linearGradient></defs>
+      <rect width="800" height="450" fill="url(#sk)"/>
+      <circle cx="680" cy="80" r="36" fill="#ffe27a"/>
+      <g class="cl" fill="#fff" opacity=".9"><ellipse cx="160" cy="70" rx="52" ry="16"/><ellipse cx="195" cy="58" rx="34" ry="16"/><ellipse cx="460" cy="110" rx="44" ry="13"/></g>
+      <path d="M0 300 Q150 230 300 290 T600 280 T800 290 V400 H0Z" fill="#a9d28a"/>
+      <path d="M0 330 Q200 280 400 330 T800 320 V400 H0Z" fill="#8cc472"/>
+      <g id="trees"></g>
+      <rect y="358" width="800" height="92" fill="#79b45f"/>
+      <path d="M470 372 Q640 360 800 378 V404 Q640 392 470 396Z" fill="#7cc4e8"/>
+      <g fill="#fff"><circle cx="90" cy="405" r="4"/><circle cx="300" cy="420" r="4"/><circle cx="520" cy="430" r="4"/><circle cx="740" cy="425" r="4"/></g>
+      <g fill="#f08aa0"><circle cx="150" cy="425" r="4"/><circle cx="420" cy="410" r="4"/><circle cx="650" cy="438" r="4"/></g>
+      <g id="pr"></g>
+      <g id="cm" class="ch"><g id="cmi"></g></g>
+      <g id="cb" class="ch"><g id="cbi"></g></g><g id="cr" class="ch"><g id="cri"></g></g><g id="ck" class="ch"><g id="cki"></g></g>
+    </svg>
+    <div id="cap"></div>
+  </div>
+  <div id="opts"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- opslag (enkel op dit toestel) ---------- */
+let S={seen:{},snd:1,mus:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem("milo")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("milo",JSON.stringify(S))}catch(e){}};
+
+/* ---------- personages ---------- */
+const ST='stroke="#3a2616" stroke-width="2.6" stroke-linecap="round" fill="none"';
+const mouth=(e,y)=>e=="a"?`<path d="M-9 ${y+6} L-5 ${y+2} L5 ${y+2} L9 ${y+6}" ${ST}/>`:e=="h"?`<path d="M-8 ${y} Q0 ${y+9} 8 ${y}" ${ST}/>`:e=="s"?`<path d="M-7 ${y+5} Q0 ${y-3} 7 ${y+5}" ${ST}/>`:e=="o"?`<ellipse cy="${y+3}" rx="4" ry="5" fill="#3a2616"/>`:`<path d="M-5 ${y+2} L5 ${y+1}" ${ST}/>`;
+const brows=(e,y,d)=>e=="a"?`<path d="M${-d-7} ${y-6} L${-d+5} ${y} M${d-5} ${y} L${d+7} ${y-6}" ${ST}/>`:e=="s"?`<path d="M${-d-7} ${y} L${-d+5} ${y-5} M${d-5} ${y-5} L${d+7} ${y}" ${ST}/>`:e=="t"?`<path d="M${-d-6} ${y-1} L${-d+6} ${y-1} M${d-6} ${y-8} L${d+6} ${y-5}" ${ST}/>`:e=="o"?`<path d="M${-d-6} ${y-5} Q${-d} ${y-10} ${-d+6} ${y-5} M${d-6} ${y-5} Q${d} ${y-10} ${d+6} ${y-5}" ${ST}/>`:"";
+const volc=v=>`<g transform="translate(0 -28) scale(.7)"><path d="M-22 0 L-8 -26 L8 -26 L22 0Z" fill="#8a6a55"/>${v>=2?'<ellipse cy="-26" rx="8" ry="3" fill="#ff7a2f"/>':'<ellipse cy="-26" rx="8" ry="3" fill="#6f5444"/>'}${v>=1?'<circle cx="-4" cy="-34" r="5" fill="#b9b9b9"/><circle cx="5" cy="-43" r="6" fill="#c9c9c9"/>':''}${v>=3?'<circle cx="-12" cy="-40" r="3.5" fill="#ff5a1f"/><circle cx="13" cy="-48" r="3.5" fill="#ff5a1f"/><circle cx="0" cy="-56" r="3.5" fill="#ff7a2f"/>':''}</g>`;
+const milo=(e,v)=>`<g class="bob">
+<path d="M14 -14 Q55 -20 58 -58" stroke="#c4914f" stroke-width="9" stroke-linecap="round" fill="none"/>
+<ellipse cx="-13" cy="-3" rx="11" ry="6" fill="#7a5230"/><ellipse cx="13" cy="-3" rx="11" ry="6" fill="#7a5230"/>
+<ellipse cy="-46" rx="27" ry="42" fill="#d6a566"/><ellipse cy="-41" rx="16" ry="29" fill="#f3dcb0"/>${v>=0?volc(v):""}
+<ellipse cx="-29" cy="-44" rx="7" ry="18" fill="#c4914f" transform="rotate(8 -29 -44)"/><ellipse cx="29" cy="-44" rx="7" ry="18" fill="#c4914f" transform="rotate(-8 29 -44)"/>
+<g transform="translate(0 -102)"><circle cx="-25" cy="-8" r="8" fill="#6b4a2a"/><circle cx="25" cy="-8" r="8" fill="#6b4a2a"/>
+<ellipse rx="29" ry="26" fill="#e2b676"/>
+<ellipse cx="-12" cy="0" rx="10" ry="9" fill="#5b3f26" transform="rotate(25 -12 0)"/><ellipse cx="12" cy="0" rx="10" ry="9" fill="#5b3f26" transform="rotate(-25 12 0)"/>
+<circle cx="-11" cy="-1" r="5.5" fill="#fff"/><circle cx="11" cy="-1" r="5.5" fill="#fff"/><circle cx="-10" cy="0" r="2.8" fill="#111"/><circle cx="12" cy="0" r="2.8" fill="#111"/>
+<ellipse cy="11" rx="12" ry="9" fill="#f3dcb0"/><ellipse cy="6" rx="4.5" ry="3.5" fill="#3a2616"/>
+${mouth(e,14)}${brows(e,-12,11)}</g></g>`;
+const boris=e=>`<g class="bob">
+<ellipse cx="-20" cy="-3" rx="14" ry="7" fill="#6b4226"/><ellipse cx="20" cy="-3" rx="14" ry="7" fill="#6b4226"/>
+<ellipse cy="-55" rx="40" ry="52" fill="#8a5a36"/><ellipse cy="-48" rx="26" ry="34" fill="#c49a6c"/>
+<ellipse cx="-42" cy="-55" rx="10" ry="24" fill="#7b4f2e" transform="rotate(10 -42 -55)"/><ellipse cx="42" cy="-55" rx="10" ry="24" fill="#7b4f2e" transform="rotate(-10 42 -55)"/>
+<g transform="translate(0 -122)"><circle cx="-28" cy="-24" r="13" fill="#8a5a36"/><circle cx="28" cy="-24" r="13" fill="#8a5a36"/><circle cx="-28" cy="-24" r="7" fill="#d8b48a"/><circle cx="28" cy="-24" r="7" fill="#d8b48a"/>
+<circle r="36" fill="#9a6640"/><ellipse cy="10" rx="18" ry="14" fill="#dcb98f"/>
+<circle cx="-14" cy="-6" r="4.5" fill="#2a1a0e"/><circle cx="14" cy="-6" r="4.5" fill="#2a1a0e"/><circle cx="-13" cy="-7.5" r="1.5" fill="#fff"/><circle cx="15" cy="-7.5" r="1.5" fill="#fff"/>
+<ellipse cy="3" rx="6.5" ry="4.5" fill="#2a1a0e"/>${mouth(e,13)}${brows(e,-14,14)}</g></g>`;
+
+const mila=e=>`<g class="bob"><ellipse cx="-12" cy="-3" rx="11" ry="6" fill="#cfc6dc"/><ellipse cx="12" cy="-3" rx="11" ry="6" fill="#cfc6dc"/><circle cx="24" cy="-18" r="9" fill="#fff"/><ellipse cy="-46" rx="27" ry="41" fill="#e6dff0"/><ellipse cy="-40" rx="16" ry="28" fill="#fff"/><g transform="translate(0 -100)"><ellipse cx="-13" cy="-38" rx="8" ry="28" fill="#e6dff0" transform="rotate(-6 -13 -38)"/><ellipse cx="13" cy="-38" rx="8" ry="28" fill="#e6dff0" transform="rotate(6 13 -38)"/><ellipse cx="-13" cy="-36" rx="4" ry="20" fill="#f4b6c8"/><ellipse cx="13" cy="-36" rx="4" ry="20" fill="#f4b6c8"/><ellipse rx="27" ry="24" fill="#efeaf5"/><circle cx="-11" cy="-3" r="4.5" fill="#2a1a2e"/><circle cx="11" cy="-3" r="4.5" fill="#2a1a2e"/><circle cx="-10" cy="-4.5" r="1.5" fill="#fff"/><circle cx="12" cy="-4.5" r="1.5" fill="#fff"/><ellipse cy="5" rx="4" ry="3" fill="#e88aa8"/>${mouth(e,10)}${brows(e,-11,11)}</g></g>`;
+const kiki=e=>`<g class="bob"><path d="M18 -20 Q70 -30 62 -80 Q56 -110 36 -96 Q50 -70 28 -50Z" fill="#cf6a24"/><ellipse cx="-12" cy="-3" rx="10" ry="6" fill="#8a4a1a"/><ellipse cx="12" cy="-3" rx="10" ry="6" fill="#8a4a1a"/><ellipse cy="-42" rx="24" ry="38" fill="#e08a3c"/><ellipse cy="-38" rx="14" ry="26" fill="#f8dfb8"/><g transform="translate(0 -92)"><path d="M-22 -14 L-18 -34 L-6 -20Z M22 -14 L18 -34 L6 -20Z" fill="#e08a3c"/><circle r="24" fill="#e89a4e"/><ellipse cy="8" rx="13" ry="9" fill="#f8dfb8"/><circle cx="-10" cy="-3" r="4.5" fill="#2a1a0e"/><circle cx="10" cy="-3" r="4.5" fill="#2a1a0e"/><circle cx="-9" cy="-4.5" r="1.5" fill="#fff"/><circle cx="11" cy="-4.5" r="1.5" fill="#fff"/><ellipse cy="3" rx="4" ry="3" fill="#3a2616"/>${mouth(e,11)}${brows(e,-11,10)}</g></g>`;
+/* ---------- decor ---------- */
+(function(){const t=(x,s,c)=>`<g transform="translate(${x} 365) scale(${s})"><rect x="-9" y="-90" width="18" height="90" rx="6" fill="#8a5a36"/><circle cx="0" cy="-120" r="52" fill="${c}"/><circle cx="-34" cy="-92" r="34" fill="${c}"/><circle cx="34" cy="-92" r="34" fill="${c}"/></g>`;
+$("#trees").innerHTML=t(60,1.15,"#4f9a54")+t(170,.7,"#68ad5c")+t(720,1.2,"#4f9a54")+t(630,.6,"#68ad5c")+t(765,.75,"#3f8a4c")})();
+const COL=["#e8645a","#f2b84b","#5aa9e6","#7bc47f","#b583d6"],L=34,W=56,TX=380,G=360;
+function props(p){let s="";const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="rgba(0,0,0,.12)" stroke-width="2"/>`;
+ let tw="";for(let i=0;i<p.t;i++)tw+=r(TX-W/2,G-(i+1)*L,W,L-1,COL[i%5]);
+ if(p.wd)tw+=r(TX-W*1.5,G-L,W,L-1,COL[3])+r(TX+W/2,G-L,W,L-1,COL[4]);
+ if(p.b=="high"||p.b=="low"){const k=p.b=="high"?p.t:1;tw+=r(548,G-k*L,24,k*L,"#c98a4b")+r(TX+W/2-4,G-k*L-11,560-TX-W/2+20,11,"#e8a25a")}
+ s+=`<g${p.w?' class="wob"':""}>${tw}</g>`;
+ if(p.b=="sep")s+=r(556,G-L,24,L,"#c98a4b")+r(706,G-L,24,L,"#c98a4b")+r(546,G-L-12,194,12,"#e8a25a");
+ if(p.g==3)s+=`<rect x="700" y="280" width="7" height="80" fill="#fff" stroke="#a33" stroke-width="2"/><path d="M707 282 h42 v28 h-42z" fill="#e8645a" stroke="#a33" stroke-width="2"/>`;
+ if(p.g==1)s+=`<circle cx="610" cy="340" r="14" fill="#e8645a" stroke="#fff" stroke-width="4"/>`;
+ if(p.g==2)s+=`<ellipse cx="520" cy="395" rx="110" ry="22" fill="#ead3a0"/><path d="M450 392 l20 -14 l20 14 M470 392 v-10 M540 390 q15 -20 30 0" stroke="#a9834a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ return s}
+
+/* ---------- geluid ---------- */
+let AC=null,vo=null,wd=null,skipFn=null,mt=null;
+const ctx=()=>{if(!AC)try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state=="suspended")AC.resume();return AC};
+function tone(f,d,t="sine",dl=0,v=.08){const a=ctx();if(!a||!S.snd)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+dl;o.type=t;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+d+.02)}
+const FX={pop:[[520,.1]],build:[[330,.09,"triangle"],[392,.09,"triangle",.1],[494,.09,"triangle",.2]],step:[[160,.08,"triangle"],[150,.08,"triangle",.22],[160,.08,"triangle",.44]],fall:[[500,.12,"square",0,.04],[380,.12,"square",.12,.04],[260,.18,"square",.24,.04]],cheer:[[523,.14],[659,.14,"sine",.14],[784,.14,"sine",.28],[1047,.25,"sine",.42]]};
+const fx=n=>(FX[n]||[]).forEach(a=>tone(...a));
+function music(){clearInterval(mt);if(!S.mus||!S.snd)return;const sc=[262,294,330,392,440,392,330,294];let i=0;mt=setInterval(()=>{tone(sc[i%8]*(i%16<8?1:.75),.9,"sine",0,.022);i+=Math.random()<.3?2:1},700)}
+function pickV(){try{const v=speechSynthesis.getVoices();vo=v.find(x=>/^nl[-_]BE/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickV;pickV()}catch(e){}
+const PR={n:[1.05,.88],m:[1.65,.95],b:[.5,.82],r:[1.3,.85],k:[1.9,1.1]};
+function say(txt,w,cb){let d=0;const f=()=>{if(d)return;d=1;clearTimeout(wd);cb()};skipFn=f;clearTimeout(wd);
+ try{speechSynthesis.cancel()}catch(e){}
+ wd=setTimeout(f,txt.length*(S.snd?100:70)+(S.snd?2600:1800));
+ if(S.snd&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(txt);u.lang="nl-BE";if(vo)u.voice=vo;[u.pitch,u.rate]=PR[w]||PR.n;u.onend=f;u.onerror=f;try{speechSynthesis.speak(u)}catch(e){}}}
+
+/* ---------- verhalen: nieuwe avonturen toevoegen = nieuw object in ADV ---------- */
+const A1={id:"toren",icon:"🗼",title:"Twee ideeën, één toren",start:"s0",ends:["e_apart","e_alone","e_boris","e_high","e_low"],scenes:{
+ s0:{l:[
+  {w:"n",t:"Milo heeft kleurrijke blokken gevonden in het bos.",mo:"h",mx:230,p:{t:2,b:""}},
+  {w:"m",t:"Ik ga de allerhoogste toren bouwen!",p:{t:4,b:""},fx:"build"},
+  {w:"n",t:"Daar komt Boris de beer aangewandeld.",bx:600,fx:"step"},
+  {w:"b",t:"Dag Milo! Mag ik meebouwen? Ik wil een brug maken!"},
+  {w:"m",t:"Hmm... maar ik heb al een plan.",mo:"t"},
+  {w:"n",t:"Wat doet Milo?"}],
+  c:[{i:"🗼",t:"Mijn toren eerst",n:"own"},{i:"👂",t:"Luisteren naar Boris",n:"listen"},{i:"🤝",t:"Allebei proberen",n:"place0"}]},
+ own:{l:[
+  {w:"m",t:"Ik wil eerst mijn toren bouwen. Dat is mijn plan.",mo:"h"},
+  {w:"b",t:"Oké. Dan maak ik mijn brug hier naast.",bo:"t",bx:470},
+  {w:"n",t:"Boris bouwt zijn brug. Milo bouwt zijn toren, blok na blok.",p:{t:5,b:"sep"},bo:"h",fx:"build"},
+  {w:"n",t:"Wat doet Milo nu?",mo:"t"}],
+  c:[{i:"🙋",t:"Vragen om samen te bouwen",n:"ask"},{i:"🧱",t:"Elk bouwt zelf",n:"e_apart"},{i:"🌳",t:"Even alleen spelen",n:"e_alone"}]},
+ ask:{l:[
+  {w:"m",t:"Boris, wil je mijn toren helpen bouwen?",mo:"h"},
+  {w:"b",t:"Graag! Maar dan wil ik wel mijn brug erbij.",bo:"h"},
+  {w:"m",t:"Een toren met een brug... dat zou kunnen!",mo:"h"}],nx:"place"},
+ listen:{l:[
+  {w:"m",t:"Vertel eens, hoe ziet jouw brug eruit?",mo:"t"},
+  {w:"b",t:"Een lange brug over het beekje, zodat de diertjes kunnen oversteken!",bo:"h"},
+  {w:"m",t:"Amai, dat is een goed idee!",mo:"h"},
+  {w:"n",t:"Maar Milo wil ook nog altijd zijn toren. Wat doet Milo?",mo:"t"}],
+  c:[{i:"🌉",t:"Jouw brug bouwen",n:"e_boris"},{i:"🗼",t:"Ik wil ook mijn toren",n:"say"}]},
+ say:{l:[
+  {w:"m",t:"Ik wil ook graag mijn toren. Kan dat samen met jouw brug?",mo:"h"},
+  {w:"b",t:"Ja hoor! Laat maar zien.",bo:"h"}],nx:"place"},
+ place0:{l:[
+  {w:"m",t:"Misschien kan het allebei? Een toren met een brug!",mo:"h"},
+  {w:"b",t:"Oh ja! Dat vind ik een mooi idee.",bo:"h"}],nx:"place"},
+ place:{l:[
+  {w:"n",t:"Samen bouwen ze de toren. Nu nog de brug. Waar komt ze?",mo:"h",bo:"h",mx:230,bx:660,p:{t:4,b:""},fx:"build"}],
+  c:[{i:"⬆️",t:"Bovenaan",n:"e_high"},{i:"⬇️",t:"Onderaan",n:"e_low"}]},
+ e_high:{end:1,l:[
+  {w:"n",t:"Ze bouwen de brug helemaal bovenaan.",mx:230,bx:660,p:{t:5,b:"high"},fx:"build"},
+  {w:"n",t:"Wiebel, wiebel, wiebel...",p:{t:5,b:"high",w:1},mo:"o",bo:"o"},
+  {w:"n",t:"En plof! De blokken vallen zachtjes om.",p:{t:1,b:""},fx:"fall"},
+  {w:"b",t:"Oeps! Hihi, dat was een grote plof.",bo:"h",mo:"h"},
+  {w:"m",t:"Zullen we hem steviger maken?",mo:"t"},
+  {w:"n",t:"Samen bouwen ze opnieuw, met een brede voet. Nu staat alles stevig.",p:{t:3,b:"high",wd:1},mo:"h",bo:"h",fx:"cheer"}]},
+ e_low:{end:1,l:[
+  {w:"n",t:"Ze bouwen de brug onderaan, vlak boven de grond.",mx:230,bx:660,p:{t:4,b:"low"},mo:"h",bo:"h",fx:"build"},
+  {w:"b",t:"Kijk, alles blijft mooi recht staan!"},
+  {w:"m",t:"Een toren met een brug. Dat is ons plan!"},
+  {w:"n",t:"Een muisje loopt onder de brug door. Milo en Boris lachen.",fx:"cheer"}]},
+ e_boris:{end:1,l:[
+  {w:"n",t:"Milo helpt Boris met de brug over het beekje.",mx:470,bx:630,p:{t:2,b:"sep"},mo:"h",bo:"h",fx:"build"},
+  {w:"b",t:"Dankjewel, Milo! Nu kunnen alle diertjes oversteken."},
+  {w:"m",t:"Mijn toren bouw ik straks nog."},
+  {w:"b",t:"Morgen bouwen we jouw toren samen!",fx:"cheer"}]},
+ e_apart:{end:1,l:[
+  {w:"n",t:"Milo bouwt zijn toren. Boris bouwt zijn brug. Elk op zijn eigen plek.",mx:250,bx:480,p:{t:6,b:"sep"},mo:"h",bo:"h",fx:"build"},
+  {w:"m",t:"Kijk eens, mijn toren is zo hoog!"},
+  {w:"b",t:"En kijk, mijn brug is klaar!"},
+  {w:"n",t:"Ze zwaaien naar elkaar. Allebei zijn ze trots.",fx:"cheer"}]},
+ e_alone:{end:1,l:[
+  {w:"m",t:"Ik ga even alleen verder bouwen.",mo:"h"},
+  {w:"b",t:"Dat is goed. Als je wil, mag je straks komen kijken.",bo:"h",bx:640},
+  {w:"n",t:"Milo bouwt rustig zijn toren. Boris werkt aan zijn brug.",mx:290,p:{t:7,b:"sep"},fx:"build"},
+  {w:"n",t:"Allebei zijn ze tevreden.",fx:"cheer"}]}
+}};
+const A2={id:"spel",icon:"⚽",title:"Niet iedereen wil spelen",start:"s0",scenes:{
+ s0:{l:[
+  {w:"n",t:"Milo komt aan op de open plek in het bos.",mo:"h",mx:200,p:{t:0,b:"",g:1}},
+  {w:"n",t:"Kiki en Mila gooien samen een bal heen en weer.",kx:520,rx:700,fx:"step"},
+  {w:"m",t:"Een balspel! Dat wil ik ook!",mx:360},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"🙋",t:"Vragen of hij mag meespelen",n:"ask"},{i:"🏃",t:"Zomaar de bal pakken",n:"grab"},{i:"👀",t:"Eerst even kijken",n:"watch"}]},
+ ask:{l:[
+  {w:"m",t:"Mag ik meespelen?",mo:"h"},
+  {w:"k",t:"Wij spelen met twee. Nu is het vol.",ko:"t"},
+  {w:"r",t:"Misschien een andere keer, Milo."},
+  {w:"n",t:"Milo is een beetje teleurgesteld.",mo:"s"}],
+  c:[{i:"💬",t:"Zeggen dat het jammer is",n:"feel"},{i:"⏳",t:"Wachten tot straks",n:"e_wait"},{i:"🎨",t:"Iets anders gaan doen",n:"alt"}]},
+ grab:{l:[
+  {w:"n",t:"Milo springt naar de bal en pakt hem.",mx:500,mo:"h",fx:"step"},
+  {w:"k",t:"Hé! Wij waren aan het spelen!",ko:"o"},
+  {w:"r",t:"Ik vind het niet fijn als je de bal gewoon pakt.",ro:"s"},
+  {w:"n",t:"Milo geeft de bal terug. Hij voelt zich wat onhandig.",mo:"s",mx:400}],
+  c:[{i:"🙋",t:"Alsnog vragen",n:"ask"},{i:"🌳",t:"Wegwandelen",n:"alt"}]},
+ watch:{l:[
+  {w:"n",t:"Milo gaat op een boomstronk zitten en kijkt.",mx:380,mo:"t"},
+  {w:"m",t:"Ze tellen tot tien en gooien dan hoger. Slim!",mo:"h"},
+  {w:"n",t:"Milo krijgt een idee. Wat doet hij?",mo:"t"}],
+  c:[{i:"🙋",t:"Vragen om mee te spelen",n:"ask"},{i:"💡",t:"Zelf een spel bedenken",n:"e_own"}]},
+ feel:{l:[
+  {w:"m",t:"Ik vind het jammer. Ik wou zo graag meespelen.",mo:"s"},
+  {w:"r",t:"Dat snap ik. Wij willen dit spel afspelen, maar jij blijft onze vriend.",ro:"h"},
+  {w:"k",t:"Straks mag je zeker mee!",ko:"h"},
+  {w:"n",t:"Milo voelt zich al wat beter.",mo:"h"}],
+  c:[{i:"⏳",t:"Wachten tot straks",n:"e_wait"},{i:"🎨",t:"Iets anders gaan doen",n:"alt"}]},
+ alt:{l:[
+  {w:"m",t:"Dan ga ik tekenen in het zand.",mo:"h",mx:300,p:{t:0,b:"",g:2},fx:"step"},
+  {w:"n",t:"Milo tekent een groot huis met een boom. Kiki komt eens kijken.",kx:420,ko:"h"},
+  {w:"k",t:"Wat tof! Mag ik ook tekenen?"},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"🖍️",t:"Kiki laten meetekenen",n:"e_draw"},{i:"🙅",t:"Liever alleen tekenen",n:"e_solo"}]},
+ e_wait:{end:1,l:[
+  {w:"n",t:"Milo wacht op de boomstronk en kijkt naar de hoge worpen.",mx:380,p:{t:0,b:"",g:1},mo:"h"},
+  {w:"m",t:"Wat een mooie worp, Kiki!"},
+  {w:"k",t:"Dankjewel!"},
+  {w:"r",t:"Ons spel is gedaan. Wil je nu meedoen met een nieuw spel?"},
+  {w:"n",t:"Nu spelen ze met drie.",mx:400,fx:"cheer"}]},
+ e_draw:{end:1,l:[
+  {w:"m",t:"Ja, teken maar mee! Hier is nog plaats.",mo:"h"},
+  {w:"k",t:"Ik teken een grote zon!"},
+  {w:"n",t:"Samen maken ze een grote tekening in het zand. Mila komt ook kijken.",rx:620,fx:"cheer"}]},
+ e_solo:{end:1,l:[
+  {w:"m",t:"Ik teken liever even alleen. Straks mag je kijken.",mo:"h"},
+  {w:"k",t:"Oké! Dan kom ik straks terug.",kx:640},
+  {w:"n",t:"Milo tekent rustig verder. Dat vindt hij fijn.",fx:"cheer"}]},
+ e_own:{end:1,l:[
+  {w:"n",t:"Milo legt een stok neer en bedenkt een nieuw spel: springen over de lijn.",mx:300,mo:"h",p:{t:0,b:"",g:2},fx:"build"},
+  {w:"r",t:"Wat doe je daar? Mag ik meedoen?",rx:520},
+  {w:"m",t:"Ja! Het is mijn spel, ik leg de regels uit."},
+  {w:"n",t:"Mila springt. Kiki komt ook. Nu spelen ze met drie.",kx:640,fx:"cheer"}]}
+}};
+const A3={id:"vulkaan",icon:"🌋",title:"De vulkaan in Milo",start:"s0",scenes:{
+ s0:{l:[
+  {w:"n",t:"Milo bouwt een hoge toren met blokken.",mo:"h",mx:230,p:{t:3,b:""},v:0,fx:"build"},
+  {w:"m",t:"Nog één blokje en dan is hij af!",p:{t:6,b:""},fx:"build"},
+  {w:"n",t:"Wiebel, wiebel...",p:{t:6,b:"",w:1},mo:"o"},
+  {w:"n",t:"En plof! De toren valt om.",p:{t:1,b:""},fx:"fall"},
+  {w:"m",t:"Neeee! Mijn toren!",mo:"a",v:2},
+  {w:"n",t:"In Milo’s buik begint het te rommelen, net als bij een vulkaan.",v:3},
+  {w:"n",t:"Wat doet Milo?"}],
+  c:[{i:"💥",t:"Met de blokken gooien",n:"throw"},{i:"🗣️",t:"Zeggen dat je boos bent",n:"say"},{i:"🌳",t:"Even weglopen",n:"away"}]},
+ throw:{l:[
+  {w:"m",t:"Boem! Weg met die blokken!",mo:"a",v:3,fx:"fall"},
+  {w:"n",t:"De blokken vliegen in het rond. Eentje rolt tot bij Boris.",bx:600,bo:"o",p:{t:0,b:""}},
+  {w:"b",t:"Oei! Dat blok kwam tegen mijn voet. Dat vond ik niet fijn.",bo:"s"},
+  {w:"n",t:"Milo schrikt. De vulkaan in zijn buik wordt al kleiner.",mo:"o",v:1}],
+  c:[{i:"🧹",t:"Samen opruimen",n:"e_clean"},{i:"🌳",t:"Even weglopen",n:"away"}]},
+ say:{l:[
+  {w:"m",t:"Ik ben boos! Mijn toren is omgevallen!",mo:"a",v:3},
+  {w:"n",t:"Boris hoort het en komt kijken.",bx:600,bo:"t",fx:"step"},
+  {w:"b",t:"Oei, dat snap ik. Wat vervelend. Wil je dat ik help?",bo:"h"},
+  {w:"n",t:"Het wordt wat rustiger in Milo’s buik.",mo:"s",v:1}],
+  c:[{i:"🤝",t:"Samen opnieuw bouwen",n:"e_rebuild"},{i:"🌳",t:"Liever even alleen",n:"away"}]},
+ away:{l:[
+  {w:"n",t:"Milo wandelt naar zijn rustige plekje bij de beek.",mx:120,bx:960,v:2,mo:"a",fx:"step"},
+  {w:"n",t:"Hij gaat zitten en ademt diep in door zijn neus.",mo:"t"},
+  {w:"n",t:"En blaast langzaam uit, als een ballon die leegloopt.",mo:"h",v:1},
+  {w:"n",t:"Nog een keer. In... en uit.",v:0},
+  {w:"n",t:"De vulkaan in Milo’s buik slaapt weer. Wat wil Milo nu doen?"}],
+  c:[{i:"🧱",t:"Opnieuw bouwen",n:"e_calm"},{i:"💤",t:"Nog even rusten",n:"e_rest"}]},
+ e_clean:{end:1,l:[
+  {w:"m",t:"Boris, sorry dat mijn blok tegen je voet kwam.",mo:"s",mx:400,bx:600,v:1,p:{t:0,b:""}},
+  {w:"b",t:"Dankjewel dat je dat zegt. Mijn voet is al beter.",bo:"h"},
+  {w:"n",t:"Samen rapen ze alle blokken op.",fx:"build"},
+  {w:"m",t:"Ik was zo boos omdat mijn toren omviel.",mo:"h",v:0},
+  {w:"n",t:"Dan bouwen ze samen een nieuwe toren, een beetje lager. Nu blijft hij mooi staan.",p:{t:4,b:""},fx:"cheer"}]},
+ e_rebuild:{end:1,l:[
+  {w:"m",t:"Ja, help maar mee. Maar ik bepaal waar het grote blok komt.",mo:"h",mx:300,bx:520,v:0,p:{t:0,b:""}},
+  {w:"b",t:"Oké! Dan zet ik de kleine blokken eronder.",bo:"h"},
+  {w:"n",t:"Samen bouwen ze een nieuwe toren, blok na blok.",p:{t:5,b:""},fx:"build"},
+  {w:"n",t:"Deze keer staat hij stevig. Milo is trots.",fx:"cheer"}]},
+ e_calm:{end:1,l:[
+  {w:"n",t:"Milo komt terug bij zijn blokken.",mx:230,v:0,mo:"h",p:{t:0,b:""},fx:"step"},
+  {w:"m",t:"Nu bouw ik hem met een brede voet. Dan valt hij minder snel om.",mo:"t"},
+  {w:"n",t:"Rustig groeit de nieuwe toren.",p:{t:4,b:"",wd:1},fx:"build"},
+  {w:"n",t:"Als Milo klaar is, voelt zijn buik rustig en warm.",mo:"h",fx:"cheer"}]},
+ e_rest:{end:1,l:[
+  {w:"m",t:"Ik blijf nog even zitten. Straks ga ik bouwen.",mo:"h",v:0},
+  {w:"n",t:"Boris loopt voorbij en zwaait. Hij laat Milo even met rust.",bx:520,bo:"h",fx:"step"},
+  {w:"n",t:"Later bouwt Milo zijn toren opnieuw, op zijn eigen tempo.",mx:230,p:{t:5,b:"",wd:1},fx:"cheer"}]}
+}};
+const A4={id:"stop",icon:"✋",title:"Stop is stop",start:"s0",scenes:{
+ s0:{l:[
+  {w:"n",t:"Milo en Mila spelen tikkertje op het grasveld.",mo:"h",ro:"h",mx:250,rx:600,p:{t:0,b:""},fx:"step"},
+  {w:"m",t:"Ik krijg je! Ik krijg je!",mx:420,rx:700,fx:"step"},
+  {w:"n",t:"Mila blijft plots staan en steekt haar hand omhoog.",rx:640,ro:"t"},
+  {w:"r",t:"Stop! Ik wil even niet meer.",ro:"s"},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"✋",t:"Meteen stoppen",n:"stop"},{i:"🤔",t:"Vragen waarom",n:"ask"},{i:"🏃",t:"Nog even doorgaan",n:"go"}]},
+ stop:{l:[
+  {w:"m",t:"Oké, ik stop!",mo:"h",mx:300},
+  {w:"r",t:"Dankjewel, Milo.",ro:"h"}],nx:"after"},
+ ask:{l:[
+  {w:"m",t:"Wat is er, Mila?",mo:"t",mx:380},
+  {w:"r",t:"Ik ben buiten adem en mijn hart gaat heel snel.",ro:"s"},
+  {w:"m",t:"Ah, dat snap ik.",mo:"h"}],nx:"after"},
+ after:{l:[
+  {w:"n",t:"Mila hijgt even uit. Wat wil Milo nu doen?",mo:"t",ro:"h"}],
+  c:[{i:"🪑",t:"Samen uitrusten",n:"e_rest"},{i:"🎲",t:"Een rustig spel voorstellen",n:"e_calm"},{i:"🏃",t:"Zelf nog even rennen",n:"e_run"}]},
+ go:{l:[
+  {w:"m",t:"Nog één keer! Ik krijg je!",mo:"h",mx:520,fx:"step"},
+  {w:"r",t:"Ik zei stop! Dat vind ik niet leuk.",ro:"a"},
+  {w:"n",t:"Mila loopt weg naar de boomstronk. Milo staat alleen op het gras.",rx:760,mo:"s"},
+  {w:"m",t:"Het is niet zo leuk als ik alleen ben."}],
+  c:[{i:"🙏",t:"Sorry zeggen",n:"e_sorry"},{i:"🌳",t:"Alleen verder spelen",n:"e_alone"}]},
+ e_rest:{end:1,l:[
+  {w:"n",t:"Milo en Mila gaan op de boomstronk zitten.",mx:480,rx:620,mo:"h",ro:"h",fx:"step"},
+  {w:"r",t:"Het was een leuk spel. Maar nu wil ik even zitten."},
+  {w:"m",t:"Ik ook. Kijk, een vlinder!"},
+  {w:"n",t:"Samen kijken ze naar de wolken.",fx:"cheer"}]},
+ e_calm:{end:1,l:[
+  {w:"m",t:"Zullen we verstoppertje doen? Dat is rustiger.",mo:"h",mx:400},
+  {w:"r",t:"Ja! Maar als iemand stop zegt, stoppen we meteen.",ro:"h"},
+  {w:"m",t:"Afgesproken. Stop is stop, voor ons allebei."},
+  {w:"n",t:"Ze spelen verstoppertje achter de bomen.",fx:"cheer"}]},
+ e_run:{end:1,l:[
+  {w:"m",t:"Ik wil nog even rennen. Is dat goed?",mo:"t",mx:400},
+  {w:"r",t:"Ja hoor. Ik kijk wel van hier.",ro:"h"},
+  {w:"n",t:"Milo rent een rondje rond de bomen. Mila zwaait en lacht.",mx:200,mo:"h",fx:"step"},
+  {w:"n",t:"Allebei doen ze wat ze zelf willen.",fx:"cheer"}]},
+ e_sorry:{end:1,l:[
+  {w:"m",t:"Sorry, ik hoorde je wel, maar ik wou nog doorgaan.",mo:"s",mx:600,rx:700},
+  {w:"r",t:"Dankjewel dat je dat zegt. Ik wil nog even rusten.",ro:"t"},
+  {w:"m",t:"Oké. Dan kom ik straks nog eens vragen.",mo:"h"},
+  {w:"n",t:"Mila knikt.",fx:"step"}]},
+ e_alone:{end:1,l:[
+  {w:"n",t:"Milo rent alleen rondjes over het gras.",mx:200,mo:"t",fx:"step"},
+  {w:"n",t:"Maar zonder Mila is tikkertje niet echt tikkertje.",mo:"s"},
+  {w:"n",t:"Misschien vraagt hij straks of ze nog zin heeft.",rx:760}]}
+}};
+const A5={id:"winnen",icon:"🏁",title:"Niet altijd winnen",start:"s0",scenes:{
+ s0:{l:[
+  {w:"n",t:"Milo en Kiki staan klaar voor een race naar de vlag.",mo:"h",ko:"h",bo:"h",mx:200,kx:260,bx:790,p:{t:0,b:"",g:3}},
+  {w:"b",t:"Klaar... af... start!",fx:"pop"},
+  {w:"n",t:"Daar gaan ze! Milo rent zo snel hij kan.",mx:480,kx:520,fx:"step"},
+  {w:"n",t:"Kiki is net iets sneller en is als eerste bij de vlag.",mx:580,kx:650,fx:"step"},
+  {w:"b",t:"Kiki is eerste! Milo is tweede."},
+  {w:"n",t:"Milo voelt zich teleurgesteld.",mo:"s"},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"😠",t:"Zeggen dat het niet eerlijk is",n:"unfair"},{i:"🔁",t:"Vragen om nog eens te racen",n:"again"},{i:"👏",t:"Kiki feliciteren",n:"e_cheer"}]},
+ unfair:{l:[
+  {w:"m",t:"Dat is niet eerlijk! Jij ging eerder weg!",mo:"a"},
+  {w:"b",t:"Ik zag dat jullie samen vertrokken. Maar ik snap dat je teleurgesteld bent.",bo:"t"},
+  {w:"k",t:"Ik was gewoon snel. Wil je nog eens racen?"},
+  {w:"n",t:"Milo denkt even na.",mo:"t"}],
+  c:[{i:"🔁",t:"Nog eens racen",n:"again"},{i:"🌳",t:"Even niet meer racen",n:"e_pause"}]},
+ again:{l:[
+  {w:"m",t:"Nog eens! Maar nu starten we allemaal samen op Boris’ teken.",mo:"h",mx:200,kx:260},
+  {w:"b",t:"Klaar... af... start!",fx:"pop"},
+  {w:"n",t:"Weer rennen ze. Het is heel dichtbij, maar Kiki is weer eerst.",mx:600,kx:660,fx:"step"},
+  {w:"m",t:"Oei, ik ben weer tweede.",mo:"s"},
+  {w:"k",t:"Maar het was heel spannend!"},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"🔄",t:"Een ander spel voorstellen",n:"turns"},{i:"💤",t:"Even niet meer racen",n:"e_pause"}]},
+ turns:{l:[
+  {w:"m",t:"Zullen we iets anders doen? Een bal in de mand gooien?",mo:"h",mx:300,kx:420,bx:520,p:{t:0,b:"",g:1}},
+  {w:"b",t:"Goed idee! Eerst ik, dan Kiki, dan Milo."},
+  {w:"n",t:"Boris gooit en scoort. Nu is Kiki aan de beurt. Milo wacht... en wacht...",fx:"pop"},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"⏳",t:"Rustig wachten",n:"e_wait"},{i:"⚡",t:"Meteen zelf gooien",n:"e_jump"}]},
+ e_cheer:{end:1,l:[
+  {w:"m",t:"Gefeliciteerd, Kiki!",mo:"h"},
+  {w:"k",t:"Dankjewel! Dat was spannend."},
+  {w:"b",t:"Milo, jij rende ook heel hard."},
+  {w:"n",t:"Milo is nog een beetje teleurgesteld, maar ook een beetje trots.",mo:"t"},
+  {w:"n",t:"Samen stappen ze naar de beek voor een slokje water.",fx:"cheer"}]},
+ e_pause:{end:1,l:[
+  {w:"m",t:"Ik wil nu even niet meer racen.",mo:"s",mx:400},
+  {w:"b",t:"Dat is goed. Ik ga naast je zitten.",bx:520,fx:"step"},
+  {w:"n",t:"Ze kijken samen hoe Kiki alleen nog een rondje rent.",kx:700},
+  {w:"n",t:"Na een tijdje voelt Milo zich weer wat beter.",mo:"h",fx:"cheer"}]},
+ e_wait:{end:1,l:[
+  {w:"n",t:"Milo wacht rustig. Kiki gooit en mist.",ko:"o",fx:"pop"},
+  {w:"n",t:"Nu is het Milo’s beurt! Hij gooit... net naast de mand.",mo:"o"},
+  {w:"k",t:"Bijna, Milo! Nog een keertje?",ko:"h"},
+  {w:"m",t:"Ja! Volgende keer lukt het misschien.",mo:"h"},
+  {w:"n",t:"Zo gooien ze om de beurt, tot de zon onder gaat.",fx:"cheer"}]},
+ e_jump:{end:1,l:[
+  {w:"n",t:"Milo kan niet wachten en gooit meteen.",mo:"h",fx:"fall"},
+  {w:"k",t:"Hé, ik was nog niet aan de beurt!",ko:"o"},
+  {w:"m",t:"Oeps. Ik wou zo graag.",mo:"s"},
+  {w:"b",t:"Zullen we opnieuw beginnen? Eerst ik, dan Kiki, dan Milo.",bo:"h"},
+  {w:"n",t:"Ze beginnen opnieuw, in de juiste volgorde.",mo:"h",fx:"cheer"}]}
+}};
+const A6={id:"begin",icon:"🌱",title:"Een nieuw begin",start:"s0",scenes:{
+ s0:{l:[
+  {w:"n",t:"Milo en Mila maken samen een grote tekening in het zand.",mo:"h",ro:"h",mx:380,rx:600,p:{t:0,b:"",g:2}},
+  {w:"r",t:"Ik teken een roze zon!"},
+  {w:"m",t:"Nee, een oranje zon! Zo ziet een zon eruit.",mo:"t"},
+  {w:"r",t:"Ik wil mijn zon roze maken.",ro:"t"},
+  {w:"n",t:"Milo wordt boos en roept zonder na te denken.",mo:"a"},
+  {w:"m",t:"Jouw zon is lelijk! Je kan niks!"},
+  {w:"r",t:"Dat doet pijn, Milo.",ro:"s"},
+  {w:"n",t:"Mila laat haar stokje vallen en loopt weg.",rx:780,fx:"step"},
+  {w:"n",t:"Wat doet Milo?",mo:"o"}],
+  c:[{i:"🙏",t:"Meteen sorry roepen",n:"quick"},{i:"👀",t:"Kijken hoe Mila zich voelt",n:"look"},{i:"😤",t:"Zeggen dat het haar schuld is",n:"blame"}]},
+ quick:{l:[
+  {w:"m",t:"Sorry, sorry, sorry!",mo:"s",mx:440},
+  {w:"r",t:"Ik wil nu even niet praten.",ro:"s"},
+  {w:"n",t:"Milo voelt zich ongemakkelijk. Wat doet hij?",mo:"t"}],
+  c:[{i:"⏳",t:"Even wachten",n:"e_wait"},{i:"🖍️",t:"Een tekening voor haar maken",n:"e_gift"}]},
+ blame:{l:[
+  {w:"m",t:"Zij wou ook niet luisteren!",mo:"a"},
+  {w:"n",t:"Boris komt eraan. Hij heeft alles gezien.",bx:620,bo:"t",fx:"step"},
+  {w:"b",t:"Ik zag dat jullie allebei boos werden. Maar wat je zei, deed Mila pijn."},
+  {w:"n",t:"Milo twijfelt.",mo:"s"}],nx:"look"},
+ look:{l:[
+  {w:"n",t:"Milo kijkt naar Mila. Haar oren hangen en ze kijkt naar de grond.",mo:"s",rx:700},
+  {w:"m",t:"Oei. Mijn woorden hebben haar pijn gedaan."},
+  {w:"n",t:"Wat doet Milo?",mo:"t"}],
+  c:[{i:"🗣️",t:"Zeggen dat het spijt",n:"e_sorry"},{i:"🤝",t:"Vragen wat Mila nodig heeft",n:"e_ask"},{i:"⏳",t:"Even wachten",n:"e_wait"}]},
+ e_sorry:{end:1,l:[
+  {w:"m",t:"Mila, het spijt me dat ik zei dat je zon lelijk is. Dat was niet lief.",mo:"s",mx:600,rx:720},
+  {w:"r",t:"Dankjewel dat je dat zegt. Ik ben nog een beetje verdrietig.",ro:"t"},
+  {w:"m",t:"Dat mag."},
+  {w:"r",t:"Misschien teken ik straks weer mee.",ro:"h"},
+  {w:"n",t:"Milo knikt. Hij blijft rustig naast haar zitten.",fx:"step"}]},
+ e_ask:{end:1,l:[
+  {w:"m",t:"Mila, wat heb jij nu nodig?",mo:"h",mx:600,rx:720},
+  {w:"r",t:"Ik wil even alleen zijn. Daarna mag je terugkomen.",ro:"t"},
+  {w:"n",t:"Milo wacht. Later komt Mila terug naar de tekening.",mx:380,rx:600,ro:"h",fx:"step"},
+  {w:"m",t:"Jij maakt je zon roze en ik maak de mijne oranje."},
+  {w:"n",t:"Twee zonnen aan de lucht. Een roze en een oranje.",fx:"cheer"}]},
+ e_wait:{end:1,l:[
+  {w:"n",t:"Milo gaat op een afstandje zitten en wacht.",mx:300,mo:"s"},
+  {w:"n",t:"Na een tijdje komt Mila terug.",rx:600,ro:"t",fx:"step"},
+  {w:"r",t:"Ik ben nog een beetje boos. Maar je mag naast me zitten."},
+  {w:"m",t:"Dankjewel, Mila.",mo:"h",mx:520},
+  {w:"n",t:"Ze zitten samen, zonder veel te zeggen.",fx:"cheer"}]},
+ e_gift:{end:1,l:[
+  {w:"n",t:"Milo tekent een roze zon in het zand, speciaal voor Mila.",mx:440,mo:"h",fx:"build"},
+  {w:"n",t:"Hij legt het stokje neer en loopt weer weg. Hij dwingt haar niets af.",mx:300,fx:"step"},
+  {w:"n",t:"Mila kijkt naar de tekening. Misschien praat ze straks weer met Milo.",rx:640,ro:"t",fx:"cheer"}]}
+}};
+const ADV=[A1,A2,A3,A4,A5,A6], SOON=[];
+
+/* ---------- engine ---------- */
+let adv,sc,idx,tok=0,cur,snap;
+const show=id=>{["home","game"].forEach(x=>$("#"+x).classList.toggle("hid",x!=id))};
+function home(){clearTimeout(wd);try{speechSynthesis.cancel()}catch(e){}tok++;show("home");
+ $("#hb").innerHTML=`<g transform="translate(130 185) scale(1.1)">${milo("h")}</g><g transform="translate(270 185)">${boris("h")}</g>`;
+ $("#cards").innerHTML=ADV.map((a,i)=>{const n=Object.keys(S.seen[a.id]||{}).length;return`<button class="card on" data-i="${i}"><span class="ic">${a.icon}</span><span class="tt">${a.title}</span><span class="paws">${"🐾".repeat(n)}</span></button>`}).join("")+SOON.map(s=>`<div class="card off"><span class="ic">${s[0]}</span><span class="tt">${s[1]}</span><span class="paws">Binnenkort</span></div>`).join("");
+ document.querySelectorAll(".card.on").forEach(b=>b.onclick=()=>{ctx();fx("pop");music();startAdv(ADV[+b.dataset.i])})}
+function startAdv(a){adv=a;cur={mo:"h",bo:"h",mx:230,bx:960,ro:"h",ko:"h",rx:960,kx:960,p:{t:0,b:""}};show("game");go(a.start)}
+function go(id){sc=adv.scenes[id];snap=JSON.parse(JSON.stringify(cur));play()}
+function play(){tok++;idx=0;cur=JSON.parse(JSON.stringify(snap));$("#opts").innerHTML="";line(tok)}
+function render(){$("#cm").style.transform=`translate(${cur.mx}px,${G}px) scale(1.15)`;$("#cb").style.transform=`translate(${cur.bx}px,${G}px) scale(1.1)`;$("#cmi").innerHTML=milo(cur.mo,cur.v);$("#cbi").innerHTML=boris(cur.bo);$("#cr").style.transform=`translate(${cur.rx}px,${G}px) scale(1.1)`;$("#ck").style.transform=`translate(${cur.kx}px,${G}px) scale(1.05)`;$("#cri").innerHTML=mila(cur.ro);$("#cki").innerHTML=kiki(cur.ko);$("#pr").innerHTML=props(cur.p)}
+function line(t){if(t!=tok)return;if(idx>=sc.l.length)return fin(t);const l=sc.l[idx++];
+ for(const k of ["mo","bo","mx","bx","ro","ko","rx","kx","v","p"])if(l[k]!==undefined)cur[k]=l[k];
+ render();if(l.fx)fx(l.fx);
+ $("#cm").classList.toggle("talk",l.w=="m");$("#cb").classList.toggle("talk",l.w=="b");$("#cr").classList.toggle("talk",l.w=="r");$("#ck").classList.toggle("talk",l.w=="k");
+ $("#cap").textContent=l.t;$("#cap").classList.add("s");
+ say(l.t,l.w,()=>{if(t!=tok)return;["#cm","#cb","#cr","#ck"].forEach(x=>$(x).classList.remove("talk"));setTimeout(()=>line(t),350)})}
+function fin(t){$("#cap").classList.remove("s");
+ if(sc.nx)return go(sc.nx);
+ if(sc.end){const id=sc.id||Object.keys(adv.scenes).find(k=>adv.scenes[k]===sc);(S.seen[adv.id]=S.seen[adv.id]||{})[id]=1;save();
+  $("#opts").innerHTML=`<button class="opt" id="o1"><span class="ic">🔁</span><span class="tt">Nog eens proberen</span></button><button class="opt" id="o2"><span class="ic">🏠</span><span class="tt">Naar huis</span></button>`;
+  $("#o1").onclick=()=>{fx("pop");startAdv(adv)};$("#o2").onclick=home;return}
+ $("#opts").innerHTML=sc.c.map((c,i)=>`<button class="opt" data-n="${c.n}" style="animation-delay:${i*.12}s"><span class="ic">${c.i}</span><span class="tt">${c.t}</span></button>`).join("");
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{fx("pop");tok++;try{speechSynthesis.cancel()}catch(e){}go(b.dataset.n)});
+ let k=0;const rd=()=>{if(t!=tok||k>=sc.c.length)return;say(sc.c[k++].t+(k<sc.c.length?"?":"?"),"n",()=>setTimeout(rd,250))};setTimeout(rd,300)}
+$("#stage").onclick=()=>{if(skipFn){try{speechSynthesis.cancel()}catch(e){}skipFn()}};
+$("#bh").onclick=home;
+$("#br").onclick=()=>{ctx();play()};
+$("#bs").onclick=()=>{S.snd=S.snd?0:1;save();syncB();if(!S.snd){try{speechSynthesis.cancel()}catch(e){}}music()};
+$("#bm").onclick=()=>{ctx();S.mus=S.mus?0:1;save();syncB();music()};
+function syncB(){$("#bs").textContent=S.snd?"🔊":"🔇";$("#bm").style.opacity=S.mus?1:.45}
+syncB();home();
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script></body>
+</html>
