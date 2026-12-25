@@ -147,10 +147,13 @@ function music(){clearInterval(mt);if(!S.mus||!S.snd)return;const sc=[262,294,33
 function pickV(){try{const v=speechSynthesis.getVoices();vo=v.find(x=>/^nl[-_]BE/i.test(x.lang))||v.find(x=>/^nl/i.test(x.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickV;pickV()}catch(e){}
 const PR={n:[1.05,.88],m:[1.65,.95],b:[.5,.82],r:[1.3,.85],k:[1.9,1.1]};
-function say(txt,w,cb){let d=0;const f=()=>{if(d)return;d=1;clearTimeout(wd);cb()};skipFn=f;clearTimeout(wd);
+let AU=null;const stopA=()=>{if(AU){try{AU.pause()}catch(e){}AU=null}};
+const getA=id=>fetch("audio/"+id+".mp3").then(r=>r.ok?r:fetch("audio/"+id+".m4a")).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(!b.size||!/audio|video|octet/.test(b.type))throw 0;return b});
+function say(txt,w,cb,aid){stopA();let d=0;const f=()=>{if(d)return;d=1;clearTimeout(wd);cb()};skipFn=f;clearTimeout(wd);
  try{speechSynthesis.cancel()}catch(e){}
  wd=setTimeout(f,txt.length*(S.snd?100:70)+(S.snd?2600:1800));
- if(S.snd&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(txt);u.lang="nl-BE";if(vo)u.voice=vo;[u.pitch,u.rate]=PR[w]||PR.n;u.onend=f;u.onerror=f;try{speechSynthesis.speak(u)}catch(e){}}}
+ const sp=()=>{if(d)return;if(S.snd&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(txt);u.lang="nl-BE";if(vo)u.voice=vo;[u.pitch,u.rate]=PR[w]||PR.n;u.onend=f;u.onerror=f;try{speechSynthesis.speak(u)}catch(e){}}};
+ if(S.snd&&aid&&window.fetch)getA(aid).then(b=>{if(d)return;const a=new Audio(URL.createObjectURL(b));AU=a;a.onended=f;a.onerror=sp;a.play().then(()=>{clearTimeout(wd);wd=setTimeout(f,60000)}).catch(sp)}).catch(sp);else sp()}
 
 /* ---------- verhalen: nieuwe avonturen toevoegen = nieuw object in ADV ---------- */
 const A1={id:"toren",icon:"🗼",title:"Twee ideeën, één toren",start:"s0",ends:["e_apart","e_alone","e_boris","e_high","e_low"],scenes:{
@@ -477,14 +480,14 @@ const A6={id:"begin",icon:"🌱",title:"Een nieuw begin",start:"s0",scenes:{
 const ADV=[A1,A2,A3,A4,A5,A6], SOON=[];
 
 /* ---------- engine ---------- */
-let adv,sc,idx,tok=0,cur,snap;
+let adv,sc,scId,idx,tok=0,cur,snap;
 const show=id=>{["home","game"].forEach(x=>$("#"+x).classList.toggle("hid",x!=id))};
-function home(){clearTimeout(wd);try{speechSynthesis.cancel()}catch(e){}tok++;show("home");
+function home(){stopA();clearTimeout(wd);try{speechSynthesis.cancel()}catch(e){}tok++;show("home");
  $("#hb").innerHTML=`<g transform="translate(130 185) scale(1.1)">${milo("h")}</g><g transform="translate(270 185)">${boris("h")}</g>`;
  $("#cards").innerHTML=ADV.map((a,i)=>{const n=Object.keys(S.seen[a.id]||{}).length;return`<button class="card on" data-i="${i}"><span class="ic">${a.icon}</span><span class="tt">${a.title}</span><span class="paws">${"🐾".repeat(n)}</span></button>`}).join("")+SOON.map(s=>`<div class="card off"><span class="ic">${s[0]}</span><span class="tt">${s[1]}</span><span class="paws">Binnenkort</span></div>`).join("");
  document.querySelectorAll(".card.on").forEach(b=>b.onclick=()=>{ctx();fx("pop");music();startAdv(ADV[+b.dataset.i])})}
 function startAdv(a){adv=a;cur={mo:"h",bo:"h",mx:230,bx:960,ro:"h",ko:"h",rx:960,kx:960,p:{t:0,b:""}};show("game");go(a.start)}
-function go(id){sc=adv.scenes[id];snap=JSON.parse(JSON.stringify(cur));play()}
+function go(id){scId=id;sc=adv.scenes[id];snap=JSON.parse(JSON.stringify(cur));play()}
 function play(){tok++;idx=0;cur=JSON.parse(JSON.stringify(snap));$("#opts").innerHTML="";line(tok)}
 function render(){$("#cm").style.transform=`translate(${cur.mx}px,${G}px) scale(1.15)`;$("#cb").style.transform=`translate(${cur.bx}px,${G}px) scale(1.1)`;$("#cmi").innerHTML=milo(cur.mo,cur.v);$("#cbi").innerHTML=boris(cur.bo);$("#cr").style.transform=`translate(${cur.rx}px,${G}px) scale(1.1)`;$("#ck").style.transform=`translate(${cur.kx}px,${G}px) scale(1.05)`;$("#cri").innerHTML=mila(cur.ro);$("#cki").innerHTML=kiki(cur.ko);$("#pr").innerHTML=props(cur.p)}
 function line(t){if(t!=tok)return;if(idx>=sc.l.length)return fin(t);const l=sc.l[idx++];
@@ -492,19 +495,19 @@ function line(t){if(t!=tok)return;if(idx>=sc.l.length)return fin(t);const l=sc.l
  render();if(l.fx)fx(l.fx);
  $("#cm").classList.toggle("talk",l.w=="m");$("#cb").classList.toggle("talk",l.w=="b");$("#cr").classList.toggle("talk",l.w=="r");$("#ck").classList.toggle("talk",l.w=="k");
  $("#cap").textContent=l.t;$("#cap").classList.add("s");
- say(l.t,l.w,()=>{if(t!=tok)return;["#cm","#cb","#cr","#ck"].forEach(x=>$(x).classList.remove("talk"));setTimeout(()=>line(t),350)})}
+ say(l.t,l.w,()=>{if(t!=tok)return;["#cm","#cb","#cr","#ck"].forEach(x=>$(x).classList.remove("talk"));setTimeout(()=>line(t),350)},adv.id+"_"+scId+"_"+idx)}
 function fin(t){$("#cap").classList.remove("s");
  if(sc.nx)return go(sc.nx);
  if(sc.end){const id=sc.id||Object.keys(adv.scenes).find(k=>adv.scenes[k]===sc);(S.seen[adv.id]=S.seen[adv.id]||{})[id]=1;save();
   $("#opts").innerHTML=`<button class="opt" id="o1"><span class="ic">🔁</span><span class="tt">Nog eens proberen</span></button><button class="opt" id="o2"><span class="ic">🏠</span><span class="tt">Naar huis</span></button>`;
   $("#o1").onclick=()=>{fx("pop");startAdv(adv)};$("#o2").onclick=home;return}
  $("#opts").innerHTML=sc.c.map((c,i)=>`<button class="opt" data-n="${c.n}" style="animation-delay:${i*.12}s"><span class="ic">${c.i}</span><span class="tt">${c.t}</span></button>`).join("");
- document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{fx("pop");tok++;try{speechSynthesis.cancel()}catch(e){}go(b.dataset.n)});
- let k=0;const rd=()=>{if(t!=tok||k>=sc.c.length)return;say(sc.c[k++].t+(k<sc.c.length?"?":"?"),"n",()=>setTimeout(rd,250))};setTimeout(rd,300)}
-$("#stage").onclick=()=>{if(skipFn){try{speechSynthesis.cancel()}catch(e){}skipFn()}};
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{fx("pop");tok++;stopA();try{speechSynthesis.cancel()}catch(e){}go(b.dataset.n)});
+ let k=0;const rd=()=>{if(t!=tok||k>=sc.c.length)return;const j=k++;say(sc.c[j].t+"?","n",()=>setTimeout(rd,250),adv.id+"_"+scId+"_k"+(j+1))};setTimeout(rd,300)}
+$("#stage").onclick=()=>{if(skipFn){stopA();try{speechSynthesis.cancel()}catch(e){}skipFn()}};
 $("#bh").onclick=home;
 $("#br").onclick=()=>{ctx();play()};
-$("#bs").onclick=()=>{S.snd=S.snd?0:1;save();syncB();if(!S.snd){try{speechSynthesis.cancel()}catch(e){}}music()};
+$("#bs").onclick=()=>{S.snd=S.snd?0:1;save();syncB();if(!S.snd){stopA();try{speechSynthesis.cancel()}catch(e){}}music()};
 $("#bm").onclick=()=>{ctx();S.mus=S.mus?0:1;save();syncB();music()};
 function syncB(){$("#bs").textContent=S.snd?"🔊":"🔇";$("#bm").style.opacity=S.mus?1:.45}
 syncB();home();
