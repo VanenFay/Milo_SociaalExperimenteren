@@ -5,11 +5,9 @@
 <title>Milo’s Bosavonturen</title>
 <meta name="claude:search" content="Een speelbaar verhalenspel voor kinderen van 4 tot 6 jaar in het Vlaams. Je speelt met Milo het stokstaartje en Boris de beer en maakt keuzes die het verhaal veranderen. Getekend in zachte boskleuren, met gesproken verteller. Lijkt op een interactief prentenboek.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#bfe6f5">
+<meta name="theme-color" content="#3b5a48">
 <style>
-:root{--bg:#fff1d6;--ink:#3b2a1a;--card:#fffaf0;--acc:#f08a3c;--line:#e4c89a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2b2a3a;--ink:#fdf1dc;--card:#3a3850;--line:#5a5678}}
-:root[data-theme="dark"]{--bg:#2b2a3a;--ink:#fdf1dc;--card:#3a3850;--line:#5a5678}
+:root{--bg:#3b5a48;--ink:#fdf1d6;--card:#dcdcc6;--cardink:#25352b;--acc:#8a9a75;--line:#8a9a75;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -49,14 +47,35 @@ body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",
 .cl{animation:drift 70s linear infinite alternate}
 @keyframes drift{to{transform:translateX(90px)}}
 @media (prefers-reduced-motion:reduce){.bob,.talk .bob,.wob,.cl{animation:none}}
+.card.hl{transform:scale(1.05);box-shadow:0 0 0 6px var(--acc)}
+#home,#game{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 960' preserveAspectRatio='none'%3E%3Cellipse cx='200' cy='0' rx='340' ry='95' fill='%23456b54'/%3E%3Cellipse cx='1240' cy='0' rx='320' ry='85' fill='%23456b54'/%3E%3Cellipse cx='720' cy='-20' rx='270' ry='60' fill='%23456b54'/%3E%3Crect width='55' height='960' fill='%232b4838'/%3E%3Crect x='1385' width='55' height='960' fill='%232b4838'/%3E%3Cpath d='M0 800Q360 740 720 790T1440 780V960H0Z' fill='%23325140'/%3E%3C/svg%3E") center/100% 100% no-repeat,#3b5a48}
+#hd{display:flex;align-items:center;justify-content:center;gap:10px;width:min(96vw,900px)}
+#hl,#hr{width:clamp(90px,18vw,200px);flex:none}
+#ht{text-align:center}
+#home h1{font-family:Georgia,"DejaVu Serif","Times New Roman",serif;font-weight:700;color:#fdf1d6;font-size:clamp(26px,5.2vw,54px);margin:0;line-height:1.05}
+#sub{font-size:clamp(17px,2.6vw,26px);font-weight:700;color:#e8e6cf;margin-top:6px}
+.card,.opt{background:linear-gradient(#e2e2cc,#d3d4bc);color:var(--cardink);border:4px solid #8a9a75;border-radius:34px 40px 30px 38px/38px 30px 40px 34px;box-shadow:0 5px 0 #66765a;position:relative;overflow:hidden}
+.card.on{border-color:#8a9a75;box-shadow:0 5px 0 #66765a}
+.card::before,.opt::before{content:"";position:absolute;left:12px;top:8px;width:32%;height:12px;border-radius:10px;background:rgba(255,255,255,.6);transform:rotate(-8deg)}
+.card:active.on,.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #66765a}
+.card.hl{transform:scale(1.05);box-shadow:0 0 0 6px #fdf1d6}
+.rb{background:#dcdcc6;color:#25352b;border-color:#8a9a75}
+#stage{margin:0 14px;border-radius:28px;border:5px solid #2b4838}
+#opts{padding-bottom:16px}
+#hd{width:min(98vw,1250px)}
+#home h1{white-space:nowrap;font-size:clamp(24px,4.8vw,62px)}
+#cards{width:min(94vw,1100px);gap:18px}
+.card{min-height:150px}
+.card .ic{font-size:clamp(46px,8vw,76px)}
+.card .tt{font-size:clamp(16px,2.4vw,26px)}
+.paws{font-size:18px}
+@media (max-width:600px){#home h1{white-space:normal}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <div id="home" class="scr">
-  <svg id="hb" viewBox="0 0 400 190"></svg>
-  <h1>Milo’s Bosavonturen</h1>
+  <button class="rb" id="hi" aria-label="Uitleg beluisteren" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px">🔊</button><div id="hd"><svg id="hl" viewBox="0 0 200 130"></svg><div id="ht"><h1>Milo’s Bosavonturen</h1><div id="sub">Kies een spelletje</div></div><svg id="hr" viewBox="0 0 200 130"></svg></div>
   <div id="cards"></div>
-  <div class="paws" style="opacity:.7">Tik op een plek om te spelen</div>
 </div>
 <div id="game" class="scr hid">
   <div id="bar">
@@ -483,9 +502,11 @@ const ADV=[A1,A2,A3,A4,A5,A6], SOON=[];
 let adv,sc,scId,idx,tok=0,cur,snap;
 const show=id=>{["home","game"].forEach(x=>$("#"+x).classList.toggle("hid",x!=id))};
 function home(){stopA();clearTimeout(wd);try{speechSynthesis.cancel()}catch(e){}tok++;show("home");
- $("#hb").innerHTML=`<g transform="translate(130 185) scale(1.1)">${milo("h")}</g><g transform="translate(270 185)">${boris("h")}</g>`;
- $("#cards").innerHTML=ADV.map((a,i)=>{const n=Object.keys(S.seen[a.id]||{}).length;return`<button class="card on" data-i="${i}"><span class="ic">${a.icon}</span><span class="tt">${a.title}</span><span class="paws">${"🐾".repeat(n)}</span></button>`}).join("")+SOON.map(s=>`<div class="card off"><span class="ic">${s[0]}</span><span class="tt">${s[1]}</span><span class="paws">Binnenkort</span></div>`).join("");
+ $("#hl").innerHTML=`<g transform="translate(55 125) scale(.8)">${milo("h")}</g><g transform="translate(140 125) scale(.75)">${boris("h")}</g>`;$("#hr").innerHTML=`<g transform="translate(55 125) scale(.85)">${kiki("h")}</g><g transform="translate(145 125) scale(.72)">${mila("h")}</g>`;
+ $("#cards").innerHTML=ADV.map((a,i)=>{const n=Object.keys(S.seen[a.id]||{}).length;return`<button class="card on" data-i="${i}"><span class="ic">${a.icon}</span><span class="tt">${a.title}</span><span class="paws">${"🐾".repeat(n)}<span style="opacity:.28">${"🐾".repeat(Math.max(0,Object.values(a.scenes).filter(s=>s.end).length-n))}</span></span></button>`}).join("")+SOON.map(s=>`<div class="card off"><span class="ic">${s[0]}</span><span class="tt">${s[1]}</span><span class="paws">Binnenkort</span></div>`).join("");
  document.querySelectorAll(".card.on").forEach(b=>b.onclick=()=>{ctx();fx("pop");music();startAdv(ADV[+b.dataset.i])})}
+const HOMEL=[["home_intro", "Welkom bij Milo’s Bosavonturen! Milo is een stokstaartje. Samen met zijn vrienden beleeft hij zes avonturen. Jij kiest wat er gebeurt. Tik op een plaatje om te beginnen."], ["home_1", "Twee ideeën, één toren. Milo en Boris willen allebei iets anders bouwen."], ["home_2", "Niet iedereen wil spelen. Milo wil meespelen, maar de anderen zijn al bezig."], ["home_3", "De vulkaan in Milo. Er gebeurt iets vervelends en Milo wordt heel boos."], ["home_4", "Stop is stop. Mila wil stoppen met spelen."], ["home_5", "Niet altijd winnen. Milo doet mee aan een race."], ["home_6", "Een nieuw begin. Milo en Mila hebben ruzie."]];
+function intro(){ctx();let i=0;const hl=n=>document.querySelectorAll(".card").forEach((c,j)=>c.classList.toggle("hl",j==n-1));const nx=()=>{if($("#home").classList.contains("hid")||i>=HOMEL.length){hl(0);return}const[id,t]=HOMEL[i];hl(i);i++;say(t,"n",()=>setTimeout(nx,300),id)};nx()}
 function startAdv(a){adv=a;cur={mo:"h",bo:"h",mx:230,bx:960,ro:"h",ko:"h",rx:960,kx:960,p:{t:0,b:""}};show("game");go(a.start)}
 function go(id){scId=id;sc=adv.scenes[id];snap=JSON.parse(JSON.stringify(cur));play()}
 function play(){tok++;idx=0;cur=JSON.parse(JSON.stringify(snap));$("#opts").innerHTML="";line(tok)}
@@ -510,7 +531,7 @@ $("#br").onclick=()=>{ctx();play()};
 $("#bs").onclick=()=>{S.snd=S.snd?0:1;save();syncB();if(!S.snd){stopA();try{speechSynthesis.cancel()}catch(e){}}music()};
 $("#bm").onclick=()=>{ctx();S.mus=S.mus?0:1;save();syncB();music()};
 function syncB(){$("#bs").textContent=S.snd?"🔊":"🔇";$("#bm").style.opacity=S.mus?1:.45}
-syncB();home();
+$("#hi").onclick=intro;syncB();home();
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script></body>
 </html>

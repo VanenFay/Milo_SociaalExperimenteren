@@ -6,8 +6,8 @@
  "display": "standalone",
  "orientation": "landscape",
  "lang": "nl-BE",
- "background_color": "#bfe6f5",
- "theme_color": "#bfe6f5",
+ "background_color": "#3b5a48",
+ "theme_color": "#3b5a48",
  "icons": [
   {
    "src": "icon-192.png",
