@@ -5,7 +5,7 @@
 <title>Milo’s Bosavonturen</title>
 <meta name="claude:search" content="Een speelbaar verhalenspel voor kinderen van 4 tot 6 jaar in het Vlaams. Je speelt met Milo het stokstaartje en Boris de beer en maakt keuzes die het verhaal veranderen. Getekend in zachte boskleuren, met gesproken verteller. Lijkt op een interactief prentenboek.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3b5a48">
+<meta name="theme-color" content="#395744">
 <style>
 :root{--bg:#3b5a48;--ink:#fdf1d6;--card:#dcdcc6;--cardink:#25352b;--acc:#8a9a75;--line:#8a9a75;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0}
@@ -70,11 +70,22 @@ body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Trebuchet MS",
 .card .tt{font-size:clamp(16px,2.4vw,26px)}
 .paws{font-size:18px}
 @media (max-width:600px){#home h1{white-space:normal}}
+:root{--bg:#395744;--ink:#fff2da;--card:#dadbc8;--cardink:#242f25}
+#home,#game{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 960' preserveAspectRatio='none'%3E%3Cellipse cx='200' cy='0' rx='340' ry='95' fill='%23466a50'/%3E%3Cellipse cx='1240' cy='0' rx='320' ry='85' fill='%23466a50'/%3E%3Cellipse cx='720' cy='-20' rx='270' ry='60' fill='%23466a50'/%3E%3Crect width='50' height='960' fill='%23263e32'/%3E%3Crect x='1390' width='50' height='960' fill='%23263e32'/%3E%3Cpath d='M0 800Q360 750 720 795T1440 785V960H0Z' fill='%23314d3a'/%3E%3C/svg%3E") center/100% 100% no-repeat,#395744}
+.card,.opt{background:#dadbc8;border:3px solid #b5bda8;box-shadow:0 5px 10px rgba(0,0,0,.28)}
+.card.on{border-color:#b5bda8;box-shadow:0 5px 10px rgba(0,0,0,.28)}
+.card:active.on,.opt:active{box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.card.hl{box-shadow:0 0 0 6px #fff2da}
+.rb{background:#dadbc8;border-color:#b5bda8;color:#242f25}
+#home h1{color:#fff2da}
+#sub{color:#f0ebdd}
+#pill{display:inline-block;background:#c0cead;color:#273d2f;font-weight:700;font-size:clamp(13px,1.9vw,20px);padding:6px 26px;border-radius:999px;margin-bottom:10px;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.card .ic svg{width:1em;height:1em;display:block}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 <div id="home" class="scr">
-  <button class="rb" id="hi" aria-label="Uitleg beluisteren" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px">🔊</button><div id="hd"><svg id="hl" viewBox="0 0 200 130"></svg><div id="ht"><h1>Milo’s Bosavonturen</h1><div id="sub">Kies een spelletje</div></div><svg id="hr" viewBox="0 0 200 130"></svg></div>
+  <button class="rb" id="hi" aria-label="Uitleg beluisteren" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px">🔊</button><div id="hd"><svg id="hl" viewBox="0 0 200 130"></svg><div id="ht"><div id="pill">Sociaal experimenteren</div><h1>Milo’s Bosavonturen</h1><div id="sub">Kies een spelletje</div></div><svg id="hr" viewBox="0 0 200 130"></svg></div>
   <div id="cards"></div>
 </div>
 <div id="game" class="scr hid">
@@ -501,9 +512,10 @@ const ADV=[A1,A2,A3,A4,A5,A6], SOON=[];
 /* ---------- engine ---------- */
 let adv,sc,scId,idx,tok=0,cur,snap;
 const show=id=>{["home","game"].forEach(x=>$("#"+x).classList.toggle("hid",x!=id))};
+const ICON={"toren": "<svg viewBox=\"0 0 64 64\"><path d=\"M32 4L38 26 47 56H37L32 42 27 56H17L26 26Z\" fill=\"#a8472b\"/><path d=\"M27 28h10M24 40h16M15 56h34\" stroke=\"#dadbc8\" stroke-width=\"2\"/></svg>", "spel": "<svg viewBox=\"0 0 64 64\"><circle cx=\"32\" cy=\"32\" r=\"26\" fill=\"#e3e8e2\" stroke=\"#3f6f73\" stroke-width=\"4\"/><path d=\"M32 18L44 27 40 41H24L20 27Z\" fill=\"#3f6f73\"/><path d=\"M32 18V8M44 27l11-4M40 41l7 9M24 41l-7 9M20 27l-11-4\" stroke=\"#3f6f73\" stroke-width=\"3\"/></svg>", "vulkaan": "<svg viewBox=\"0 0 64 64\"><path d=\"M6 58L25 26H41L60 58Z\" fill=\"#6a5a7a\"/><path d=\"M25 26H41L37 34 34 29 31 38Z\" fill=\"#d9733a\"/><circle cx=\"42\" cy=\"15\" r=\"7\" fill=\"#a8a0b8\"/><circle cx=\"34\" cy=\"17\" r=\"5.5\" fill=\"#b6aec4\"/></svg>", "stop": "<svg viewBox=\"0 0 64 64\"><g fill=\"#c88a50\" stroke=\"#8a5a30\" stroke-width=\"2\"><rect x=\"18\" y=\"10\" width=\"7\" height=\"26\" rx=\"3.5\"/><rect x=\"27\" y=\"5\" width=\"7\" height=\"30\" rx=\"3.5\"/><rect x=\"36\" y=\"9\" width=\"7\" height=\"27\" rx=\"3.5\"/><rect x=\"44\" y=\"17\" width=\"7\" height=\"24\" rx=\"3.5\" transform=\"rotate(10 47 29)\"/><rect x=\"6\" y=\"30\" width=\"7\" height=\"22\" rx=\"3.5\" transform=\"rotate(-38 10 41)\"/><rect x=\"15\" y=\"28\" width=\"32\" height=\"28\" rx=\"13\" stroke=\"none\"/></g></svg>", "winnen": "<svg viewBox=\"0 0 64 64\"><rect x=\"10\" y=\"6\" width=\"4\" height=\"54\" fill=\"#5a4034\"/><rect x=\"14\" y=\"8\" width=\"36\" height=\"27\" fill=\"#f2efe4\" stroke=\"#5a4034\" stroke-width=\"2\"/><rect x=\"14\" y=\"8\" width=\"9\" height=\"9\" fill=\"#5a4034\"/><rect x=\"32\" y=\"8\" width=\"9\" height=\"9\" fill=\"#5a4034\"/><rect x=\"23\" y=\"17\" width=\"9\" height=\"9\" fill=\"#5a4034\"/><rect x=\"41\" y=\"17\" width=\"9\" height=\"9\" fill=\"#5a4034\"/><rect x=\"14\" y=\"26\" width=\"9\" height=\"9\" fill=\"#5a4034\"/><rect x=\"32\" y=\"26\" width=\"9\" height=\"9\" fill=\"#5a4034\"/></svg>", "begin": "<svg viewBox=\"0 0 64 64\"><path d=\"M32 56V34\" stroke=\"#4f7a3c\" stroke-width=\"3\"/><path d=\"M32 38C20 38 14 30 14 20 26 20 32 26 32 38Z\" fill=\"#4f8a4a\"/><path d=\"M32 33C32 21 40 15 52 15 52 27 44 33 32 33Z\" fill=\"#6aa05a\"/><ellipse cx=\"32\" cy=\"57\" rx=\"14\" ry=\"5\" fill=\"#7a5a3a\"/></svg>"};
 function home(){stopA();clearTimeout(wd);try{speechSynthesis.cancel()}catch(e){}tok++;show("home");
  $("#hl").innerHTML=`<g transform="translate(55 125) scale(.8)">${milo("h")}</g><g transform="translate(140 125) scale(.75)">${boris("h")}</g>`;$("#hr").innerHTML=`<g transform="translate(55 125) scale(.85)">${kiki("h")}</g><g transform="translate(145 125) scale(.72)">${mila("h")}</g>`;
- $("#cards").innerHTML=ADV.map((a,i)=>{const n=Object.keys(S.seen[a.id]||{}).length;return`<button class="card on" data-i="${i}"><span class="ic">${a.icon}</span><span class="tt">${a.title}</span><span class="paws">${"🐾".repeat(n)}<span style="opacity:.28">${"🐾".repeat(Math.max(0,Object.values(a.scenes).filter(s=>s.end).length-n))}</span></span></button>`}).join("")+SOON.map(s=>`<div class="card off"><span class="ic">${s[0]}</span><span class="tt">${s[1]}</span><span class="paws">Binnenkort</span></div>`).join("");
+ $("#cards").innerHTML=ADV.map((a,i)=>{const n=Object.keys(S.seen[a.id]||{}).length;return`<button class="card on" data-i="${i}"><span class="ic">${ICON[a.id]||a.icon}</span><span class="tt">${a.title}</span><span class="paws">${"🐾".repeat(n)}<span style="opacity:.28">${"🐾".repeat(Math.max(0,Object.values(a.scenes).filter(s=>s.end).length-n))}</span></span></button>`}).join("")+SOON.map(s=>`<div class="card off"><span class="ic">${s[0]}</span><span class="tt">${s[1]}</span><span class="paws">Binnenkort</span></div>`).join("");
  document.querySelectorAll(".card.on").forEach(b=>b.onclick=()=>{ctx();fx("pop");music();startAdv(ADV[+b.dataset.i])})}
 const HOMEL=[["home_intro", "Welkom bij Milo’s Bosavonturen! Milo is een stokstaartje. Samen met zijn vrienden beleeft hij zes avonturen. Jij kiest wat er gebeurt. Tik op een plaatje om te beginnen."], ["home_1", "Twee ideeën, één toren. Milo en Boris willen allebei iets anders bouwen."], ["home_2", "Niet iedereen wil spelen. Milo wil meespelen, maar de anderen zijn al bezig."], ["home_3", "De vulkaan in Milo. Er gebeurt iets vervelends en Milo wordt heel boos."], ["home_4", "Stop is stop. Mila wil stoppen met spelen."], ["home_5", "Niet altijd winnen. Milo doet mee aan een race."], ["home_6", "Een nieuw begin. Milo en Mila hebben ruzie."]];
 function intro(){ctx();let i=0;const hl=n=>document.querySelectorAll(".card").forEach((c,j)=>c.classList.toggle("hl",j==n-1));const nx=()=>{if($("#home").classList.contains("hid")||i>=HOMEL.length){hl(0);return}const[id,t]=HOMEL[i];hl(i);i++;say(t,"n",()=>setTimeout(nx,300),id)};nx()}
